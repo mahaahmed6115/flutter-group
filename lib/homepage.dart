@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:hireup/Notifcations.dart';
 import 'package:hireup/jop_details/jopdetails.dart';
 import 'package:hireup/message_screens/messagescreen.dart';
 import 'package:hireup/profile_menu/ProfileMenu.dart';
 import 'package:hireup/saved.dart';
+import 'package:hireup/service/job_service.dart';
+import 'Notifcations.dart';
 import 'ai/ElevenLabsWebView.dart';
+import 'model/job_model.dart';
 
-List<Map<String, dynamic>> savedJobs = [];
+List<Job> savedJobs = [];
 
 class Homepage extends StatefulWidget {
   const Homepage({super.key});
@@ -19,19 +21,14 @@ class Homepage extends StatefulWidget {
 class _HomepageState extends State<Homepage> {
   int _currentIndex = 0;
 
-  void _toggleSaveJob(Map<String, dynamic> jobData) {
+  void _toggleSaveJob(Job job) {
     setState(() {
-      int index = savedJobs.indexWhere(
-        (job) =>
-            job['company'] == jobData['company'] &&
-            job['role'] == jobData['role'],
-      );
-
+      final index = savedJobs.indexWhere((j) => j.id == job.id);
       if (index != -1) {
         savedJobs.removeAt(index);
         _showStatusMessage('Removed from Saved');
       } else {
-        savedJobs.add(jobData);
+        savedJobs.add(job);
         _showStatusMessage('Added to Saved');
       }
     });
@@ -54,15 +51,14 @@ class _HomepageState extends State<Homepage> {
 
   @override
   Widget build(BuildContext context) {
-    // تعريف متغيرات الألوان بناءً على الثيم عشان نستخدمها تحت
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final backgroundColor = isDark
-        ? const Color(0xFF121212)
-        : const Color(0xFFF9F9F9);
+    final backgroundColor =
+    isDark ? const Color(0xFF121212) : const Color(0xFFF9F9F9);
     final cardColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
-    final primaryTextColor = isDark ? Colors.white : const Color(0xFF1A1D3D);
+    final primaryTextColor =
+    isDark ? Colors.white : const Color(0xFF1A1D3D);
 
-    final List<Widget> _screens = [
+    final List<Widget> screens = [
       _buildHomeScreenContent(backgroundColor, cardColor, primaryTextColor),
       const MessagesScreen(),
       const SavedJobsScreen(),
@@ -70,52 +66,37 @@ class _HomepageState extends State<Homepage> {
     ];
 
     return Scaffold(
-      backgroundColor: backgroundColor, // تعديل اللون هنا
-      body: _screens[_currentIndex],
-
+      backgroundColor: backgroundColor,
+      body: screens[_currentIndex],
       floatingActionButton: Container(
         width: 62.w,
         height: 62.w,
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           shape: BoxShape.circle,
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             colors: [
-              Color.fromARGB(255, 110, 144, 110),
-              Color.fromARGB(255, 52, 98, 52),
+              Color(0xFF6E906E),
+              Color(0xFF346234),
             ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black26,
-              blurRadius: 14,
-              offset: Offset(0, 6),
-            ),
-          ],
         ),
         child: IconButton(
-          icon: const Icon(
-            Icons.smart_toy_rounded,
-            color: Colors.white,
-            size: 28,
-          ),
+          icon: const Icon(Icons.smart_toy_rounded, color: Colors.white),
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => ElevenLabsWebView()),
+              MaterialPageRoute(builder: (_) => ElevenLabsWebView()),
             );
           },
         ),
       ),
-
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
         onTap: (index) => setState(() => _currentIndex = index),
         type: BottomNavigationBarType.fixed,
         selectedItemColor: const Color(0xFF5E8D5E),
         unselectedItemColor: Colors.grey,
-        backgroundColor: cardColor, // تعديل عشان يتماشى مع الثيم
+        backgroundColor: cardColor,
         showSelectedLabels: false,
         showUnselectedLabels: false,
         items: const [
@@ -123,15 +104,12 @@ class _HomepageState extends State<Homepage> {
           BottomNavigationBarItem(icon: Icon(Icons.mail_outline), label: ''),
           BottomNavigationBarItem(icon: Icon(Icons.bookmark_border), label: ''),
           BottomNavigationBarItem(
-            icon: Icon(Icons.notifications_none_outlined),
-            label: '',
-          ),
+              icon: Icon(Icons.notifications_none_outlined), label: ''),
         ],
       ),
     );
   }
 
-  // تمرير الألوان للـ Widget الأساسي
   Widget _buildHomeScreenContent(Color bg, Color card, Color text) {
     return SafeArea(
       child: SingleChildScrollView(
@@ -150,22 +128,7 @@ class _HomepageState extends State<Homepage> {
             SizedBox(height: 30.h),
             _buildSectionHeader('Popular Jobs', text),
             SizedBox(height: 15.h),
-            _buildPopularJobTile(
-              'Jr Executive',
-              'Burger King',
-              '\$96,000/y',
-              'Los Angeles, US',
-              card,
-              text,
-            ),
-            _buildPopularJobTile(
-              'Product Manager',
-              'Beats',
-              '\$84,000/y',
-              'Florida, US',
-              card,
-              text,
-            ),
+            _buildPopularJobs(card, text),
           ],
         ),
       ),
@@ -179,23 +142,18 @@ class _HomepageState extends State<Homepage> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Welcome to HireUP!',
-              style: TextStyle(color: Colors.grey, fontSize: 14.sp),
-            ),
-            Text(
-              'Discover Jobs',
-              style: TextStyle(
-                fontSize: 24.sp,
-                fontWeight: FontWeight.bold,
-                color: textColor, // استخدام اللون المتغير
-              ),
-            ),
+            Text('Welcome to HireUP!',
+                style: TextStyle(color: Colors.grey, fontSize: 14.sp)),
+            Text('Discover Jobs',
+                style: TextStyle(
+                    fontSize: 24.sp,
+                    fontWeight: FontWeight.bold,
+                    color: textColor)),
           ],
         ),
         GestureDetector(
           onTap: () =>
-              showDialog(context: context, builder: (c) => const Profilemenu()),
+              showDialog(context: context, builder: (_) => const Profilemenu()),
           child: CircleAvatar(
             radius: 25.r,
             backgroundImage: const AssetImage('assets/images/Ellipse.png'),
@@ -212,7 +170,7 @@ class _HomepageState extends State<Homepage> {
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 15.w),
             decoration: BoxDecoration(
-              color: cardColor, // لون الكارت المتغير
+              color: cardColor,
               borderRadius: BorderRadius.circular(12.r),
               border: Border.all(color: Colors.grey.withOpacity(0.2)),
             ),
@@ -221,7 +179,6 @@ class _HomepageState extends State<Homepage> {
                 icon: Icon(Icons.search, color: Colors.grey),
                 hintText: 'Search a job or position',
                 border: InputBorder.none,
-                hintStyle: TextStyle(color: Colors.grey),
               ),
             ),
           ),
@@ -244,169 +201,135 @@ class _HomepageState extends State<Homepage> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          title,
-          style: TextStyle(
-            fontSize: 18.sp,
-            fontWeight: FontWeight.bold,
-            color: textColor,
-          ),
-        ),
-        Text(
-          'See all',
-          style: TextStyle(color: Colors.grey, fontSize: 14.sp),
-        ),
+        Text(title,
+            style: TextStyle(
+                fontSize: 18.sp,
+                fontWeight: FontWeight.bold,
+                color: textColor)),
+        Text('See all',
+            style: TextStyle(color: Colors.grey, fontSize: 14.sp)),
       ],
     );
   }
 
+  /// ================= FEATURED JOBS =================
   Widget _buildFeaturedList() {
     return SizedBox(
-      height: 180.h,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        children: [
-          _buildFeaturedCard(
-            company: 'Facebook',
-            role: 'Software Engineer',
-            salary: '\$180,00/year',
-            location: 'California, USA',
-            color: const Color(0xFF6B946B),
-            logo: Icons.facebook,
-          ),
-          _buildFeaturedCard(
-            company: 'Google',
-            role: 'Full-Stack Dev',
-            salary: '\$160,00/year',
-            location: 'Mountain View, CA',
-            color: const Color(0xFF8DB08D),
-            logo: Icons.api,
-          ),
-        ],
-      ),
-    );
-  }
+      height: 200.h,
+      child: FutureBuilder<List<Job>>(
+        future: JobService.getFeaturedJobs(),
+        builder: (context, snapshot) {
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
 
-  Widget _buildFeaturedCard({
-    required String company,
-    required String role,
-    required String salary,
-    required String location,
-    required Color color,
-    required IconData logo,
-  }) {
-    bool isSaved = savedJobs.any(
-      (j) => j['company'] == company && j['role'] == role,
-    );
+          final jobs = snapshot.data!;
+          return ListView.builder(
+            scrollDirection: Axis.horizontal,
+            itemCount: jobs.length,
+            itemBuilder: (context, index) {
+              final job = jobs[index];
+              final isSaved = savedJobs.any((saved) => saved.id == job.id);
 
-    return GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => JobDetailsScreen(
-              job: {
-                'company': company,
-                'role': role,
-                'salary': salary,
-                'location': location,
-                'color': color,
-                'logo': logo,
-              },
-            ),
-          ),
-        );
-      },
-      child: Container(
-        width: 280.w,
-        margin: EdgeInsets.only(right: 15.w),
-        padding: EdgeInsets.all(20.w),
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(24.r),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: EdgeInsets.all(8.w),
+              return GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          JobDetailsScreen(jobId: job.id),
+                    ),
+                  );
+                },
+                child: Container(
+                  width: 280.w,
+                  margin: EdgeInsets.only(right: 15.w),
+                  padding: EdgeInsets.all(20.w),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12.r),
+                    color: const Color(0xFF6C896C),
+                    borderRadius: BorderRadius.circular(24.r),
                   ),
-                  child: Icon(logo, color: Colors.blue, size: 20.sp),
-                ),
-                SizedBox(width: 12.w),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      role,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16.sp,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Top row: logo + title + save
+                      Row(
+                        children: [
+                          Image.network(
+                            job.companyLogoUrl
+                                .replaceFirst('localhost', '10.0.2.2'),
+                            width: 40.w,
+                            height: 40.h,
+                          ),
+                          SizedBox(width: 12.w),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  job.title,
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16.sp,
+                                  ),
+                                ),
+                                Text(
+                                  job.companyName,
+                                  style: TextStyle(
+                                    color: Colors.white.withOpacity(0.8),
+                                    fontSize: 12.sp,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          GestureDetector(
+                            onTap: () => _toggleSaveJob(job),
+                            child: Icon(
+                              isSaved
+                                  ? Icons.bookmark
+                                  : Icons.bookmark_add_outlined,
+                              color: isSaved ? Colors.yellow : Colors.white,
+                              size: 26.sp,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                    Text(
-                      company,
-                      style: TextStyle(
-                        color: Colors.white.withOpacity(0.8),
-                        fontSize: 12.sp,
+                      SizedBox(height: 10.h),
+                      // Tags
+                      Row(
+                        children: job.tags.map((t) => _buildTag(t)).toList(),
                       ),
-                    ),
-                  ],
-                ),
-                const Spacer(),
-                GestureDetector(
-                  onTap: () {
-                    _toggleSaveJob({
-                      'company': company,
-                      'role': role,
-                      'salary': salary,
-                      'location': location,
-                      'color': color,
-                      'logo': logo,
-                    });
-                  },
-                  child: Icon(
-                    isSaved ? Icons.bookmark : Icons.bookmark_add_outlined,
-                    color: isSaved ? Colors.yellow : Colors.white,
-                    size: 26.sp,
+                      const Spacer(),
+                      // Salary + Location
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            job.salaryDisplay,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14.sp,
+                            ),
+                          ),
+                          Text(
+                            job.location,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12.sp,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
-            const Spacer(),
-            Row(
-              children: [
-                _buildTag('IT'),
-                _buildTag('Full-Time'),
-                _buildTag('Junior'),
-              ],
-            ),
-            SizedBox(height: 15.h),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  salary,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14.sp,
-                  ),
-                ),
-                Text(
-                  location,
-                  style: TextStyle(color: Colors.white, fontSize: 12.sp),
-                ),
-              ],
-            ),
-          ],
-        ),
+              );
+            },
+          );
+        },
       ),
     );
   }
@@ -426,90 +349,89 @@ class _HomepageState extends State<Homepage> {
     );
   }
 
-  Widget _buildPopularJobTile(
-    String title,
-    String company,
-    String salary,
-    String loc,
-    Color cardColor,
-    Color textColor,
-  ) {
-    return GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => JobDetailsScreen(
-              job: {
-                'role': title,
-                'company': company,
-                'salary': salary,
-                'location': loc,
-                'color': const Color(0xFF5E8D5E),
-                'logo': Icons.business,
+  /// ================= POPULAR JOBS =================
+  Widget _buildPopularJobs(Color cardColor, Color textColor) {
+    return FutureBuilder<List<Job>>(
+      future: JobService.getPopularJobs(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return const CircularProgressIndicator();
+        }
+
+        final jobs = snapshot.data!;
+        return Column(
+          children: jobs.map((job) {
+            final isSaved = savedJobs.any((saved) => saved.id == job.id);
+
+            return GestureDetector(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => JobDetailsScreen(jobId: job.id),
+                  ),
+                );
               },
-            ),
-          ),
+              child: Container(
+                margin: EdgeInsets.only(bottom: 15.h),
+                padding: EdgeInsets.all(15.w),
+                decoration: BoxDecoration(
+                  color: cardColor,
+                  borderRadius: BorderRadius.circular(16.r),
+                ),
+                child: Row(
+                  children: [
+                    Image.network(
+                      job.companyLogoUrl.replaceFirst('localhost', '10.0.2.2'),
+                      width: 40.w,
+                      height: 40.h,
+                    ),
+                    SizedBox(width: 15.w),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(job.title,
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: textColor)),
+                          Text(job.companyName,
+                              style: const TextStyle(color: Colors.grey)),
+                        ],
+                      ),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          job.salaryDisplay,
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, color: textColor),
+                        ),
+                        Text(
+                          job.location,
+                          style: const TextStyle(color: Colors.grey),
+                        ),
+                      ],
+                    ),
+                    SizedBox(width: 10.w),
+                    GestureDetector(
+                      onTap: () => _toggleSaveJob(job),
+                      child: Icon(
+                        isSaved
+                            ? Icons.bookmark
+                            : Icons.bookmark_add_outlined,
+                        color: isSaved ? Colors.yellow : Colors.grey,
+                        size: 26.sp,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
         );
       },
-      child: Container(
-        margin: EdgeInsets.only(bottom: 15.h),
-        padding: EdgeInsets.all(15.w),
-        decoration: BoxDecoration(
-          color: cardColor, // استخدام اللون المتغير
-          borderRadius: BorderRadius.circular(16.r),
-        ),
-        child: Row(
-          children: [
-            Container(
-              height: 50.h,
-              width: 50.w,
-              decoration: BoxDecoration(
-                color: Colors.grey.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(12.r),
-              ),
-              child: const Icon(Icons.business, color: Colors.orange),
-            ),
-            SizedBox(width: 15.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16.sp,
-                      color: textColor, // استخدام اللون المتغير
-                    ),
-                  ),
-                  Text(
-                    company,
-                    style: TextStyle(color: Colors.grey, fontSize: 13.sp),
-                  ),
-                ],
-              ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  salary,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14.sp,
-                    color: textColor, // استخدام اللون المتغير
-                  ),
-                ),
-                Text(
-                  loc,
-                  style: TextStyle(color: Colors.grey, fontSize: 11.sp),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
