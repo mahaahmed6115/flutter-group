@@ -271,7 +271,7 @@ class _HomepageState extends State<Homepage> {
             role: 'Software Engineer',
             salary: '\$180,00/year',
             location: 'California, USA',
-            color: const Color.fromARGB(255, 108, 137, 108),
+            color: const Color(0xFF6B946B),
             logo: Icons.facebook,
           ),
           _buildFeaturedCard(
@@ -279,7 +279,7 @@ class _HomepageState extends State<Homepage> {
             role: 'Full-Stack Dev',
             salary: '\$160,00/year',
             location: 'Mountain View, CA',
-            color: const Color.fromARGB(255, 94, 169, 94),
+            color: const Color(0xFF8DB08D),
             logo: Icons.api,
           ),
         ],
