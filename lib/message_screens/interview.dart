@@ -6,15 +6,22 @@ class InterviewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // تعريف متغيرات الألوان للدارك مود
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF121212) : const Color(0xFFF8FAFB);
+    final cardColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final textColor = isDark ? Colors.white : const Color(0xFF1A1D3D);
+    final subTextColor = isDark ? Colors.white70 : Colors.black87;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFB),
+      backgroundColor: bgColor, // استخدام لون الخلفية المتغير
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: cardColor, // الـ AppBar يتبع لون الكارت
         elevation: 0.5,
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back_ios,
-            color: const Color(0xFF1A1D3D),
+            color: textColor, // لون السهم يتغير مع الثيم
             size: 20.w,
           ),
           onPressed: () => Navigator.pop(context),
@@ -22,7 +29,7 @@ class InterviewScreen extends StatelessWidget {
         title: Text(
           'Job Interviews',
           style: TextStyle(
-            color: const Color(0xFF1A1D3D),
+            color: textColor, // لون النص الأساسي
             fontWeight: FontWeight.bold,
             fontSize: 18.sp,
           ),
@@ -39,6 +46,9 @@ class InterviewScreen extends StatelessWidget {
             'Online - Google Meet',
             'assets/images/search.png',
             Colors.blue,
+            cardColor, // تمرير لون الكارت
+            textColor, // تمرير لون النص
+            subTextColor, // تمرير لون النص الفرعي
           ),
           _buildInterviewCard(
             context,
@@ -48,6 +58,9 @@ class InterviewScreen extends StatelessWidget {
             'At Company Office',
             'assets/images/hpp.png',
             Colors.indigo,
+            cardColor,
+            textColor,
+            subTextColor,
           ),
         ],
       ),
@@ -55,18 +68,21 @@ class InterviewScreen extends StatelessWidget {
   }
 
   Widget _buildInterviewCard(
-      BuildContext context,
-      String company,
-      String role,
-      String time,
-      String location,
-      String img,
-      Color accentColor,
-      ) {
+    BuildContext context,
+    String company,
+    String role,
+    String time,
+    String location,
+    String img,
+    Color accentColor,
+    Color cardColor, // باراميتر جديد
+    Color textColor, // باراميتر جديد
+    Color subTextColor, // باراميتر جديد
+  ) {
     return Container(
       margin: EdgeInsets.only(bottom: 16.h),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cardColor, // استخدام لون الكارت الديناميكي
         borderRadius: BorderRadius.circular(20.r),
         boxShadow: [
           BoxShadow(
@@ -96,6 +112,7 @@ class InterviewScreen extends StatelessWidget {
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 17.sp,
+                color: textColor, // لون اسم الشركة
               ),
             ),
             subtitle: Text(
@@ -106,9 +123,17 @@ class InterviewScreen extends StatelessWidget {
                 fontSize: 14.sp,
               ),
             ),
-            trailing: Icon(Icons.videocam_outlined, color: Colors.grey, size: 22.sp),
+            trailing: Icon(
+              Icons.videocam_outlined,
+              color: Colors.grey,
+              size: 22.sp,
+            ),
           ),
-          Divider(height: 1.h, thickness: 1.h),
+          Divider(
+            height: 1.h,
+            thickness: 1.h,
+            color: Colors.grey.withOpacity(0.2),
+          ), // تعديل لون الفاصل
           Padding(
             padding: EdgeInsets.all(16.w),
             child: Row(
@@ -116,17 +141,13 @@ class InterviewScreen extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(
-                      Icons.calendar_today,
-                      size: 16.sp,
-                      color: Colors.grey,
-                    ),
+                    Icon(Icons.calendar_today, size: 16.sp, color: Colors.grey),
                     SizedBox(width: 8.w),
                     Text(
                       time,
                       style: TextStyle(
                         fontSize: 13.sp,
-                        color: Colors.black87,
+                        color: subTextColor, // لون الوقت والتاريخ
                       ),
                     ),
                   ],

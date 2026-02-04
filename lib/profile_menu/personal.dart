@@ -1,34 +1,41 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class PersonalInfoScreen extends StatelessWidget {
   const PersonalInfoScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // لازم تهيئي ScreenUtil في الـ main قبل MaterialApp
-    // ScreenUtil.init(context, designSize: Size(440, 965));
+    // 1. تحديد حالة الثيم والألوان المتغيرة
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     const Color primaryGreen = Color(0xff35CA60);
     const Color darkGreen = Color(0xFF0B6A4D);
-    const Color scaffoldBg = Color(0xFFF8FAFC);
-    const Color darkBlue = Color(0xFF1A1D3D);
+
+    // الألوان الديناميكية
+    final Color scaffoldBg = isDark
+        ? const Color(0xFF121212)
+        : const Color(0xFFF8FAFC);
+    final Color cardColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final Color primaryTextColor = isDark
+        ? Colors.white
+        : const Color(0xFF1A1D3D);
+    final Color dividerColor = isDark ? Colors.white10 : Colors.grey.shade100;
 
     return Scaffold(
       backgroundColor: scaffoldBg,
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
-            expandedHeight: 240.h,
+            expandedHeight: 220, // رقم ثابت بدل .h
             pinned: true,
             elevation: 0,
             stretch: true,
             backgroundColor: darkGreen,
             leading: IconButton(
-              icon: Icon(
+              icon: const Icon(
                 Icons.arrow_back_ios,
                 color: Colors.white,
-                size: 20.sp,
+                size: 20, // رقم ثابت بدل .sp
               ),
               onPressed: () => Navigator.pop(context),
             ),
@@ -44,39 +51,39 @@ class PersonalInfoScreen extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    SizedBox(height: 50.h),
+                    const SizedBox(height: 40),
                     Container(
-                      padding: EdgeInsets.all(4.w),
+                      padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: Colors.white.withOpacity(0.5),
-                          width: 2.w,
+                          width: 2,
                         ),
                       ),
-                      child: CircleAvatar(
-                        radius: 45.r,
+                      child: const CircleAvatar(
+                        radius: 45, // رقم ثابت بدل .r
                         backgroundImage: AssetImage(
                           'assets/images/Ellipse.png',
                         ),
                       ),
                     ),
-                    SizedBox(height: 12.h),
-                    Text(
+                    const SizedBox(height: 12),
+                    const Text(
                       "Haley Jessica",
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 22.sp,
+                        fontSize: 22, // رقم ثابت بدل .sp
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.8,
                       ),
                     ),
-                    SizedBox(height: 4.h),
+                    const SizedBox(height: 4),
                     Text(
                       "haley.jessica@example.com",
                       style: TextStyle(
                         color: Colors.white.withOpacity(0.85),
-                        fontSize: 14.sp,
+                        fontSize: 14,
                       ),
                     ),
                   ],
@@ -87,64 +94,82 @@ class PersonalInfoScreen extends StatelessWidget {
 
           SliverToBoxAdapter(
             child: Padding(
-              padding: EdgeInsets.fromLTRB(20.w, 25.h, 20.w, 40.h),
+              padding: const EdgeInsets.fromLTRB(20, 25, 20, 40),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildSectionTitle("General Information"),
-                  SizedBox(height: 12.h),
+                  _buildSectionTitle("General Information", primaryTextColor),
+                  const SizedBox(height: 12),
 
-                  _buildInfoCard([
-                    _buildInfoTile(
-                      Icons.person_outline,
-                      "Full Name",
-                      "Haley Jessica",
-                    ),
-                    _buildDivider(),
-                    _buildInfoTile(
-                      Icons.work_outline,
-                      "Job Title",
-                      "UX Designer",
-                    ),
-                    _buildDivider(),
-                    _buildInfoTile(
-                      Icons.cake_outlined,
-                      "Birthday",
-                      "15 June 1998",
-                    ),
-                    _buildDivider(),
-                    _buildInfoTile(Icons.transgender, "Gender", "Female"),
-                  ]),
+                  _buildInfoCard(
+                    cardColor: cardColor,
+                    isDark: isDark,
+                    children: [
+                      _buildInfoTile(
+                        Icons.person_outline,
+                        "Full Name",
+                        "Haley Jessica",
+                        primaryTextColor,
+                      ),
+                      _buildDivider(dividerColor),
+                      _buildInfoTile(
+                        Icons.work_outline,
+                        "Job Title",
+                        "UX Designer",
+                        primaryTextColor,
+                      ),
+                      _buildDivider(dividerColor),
+                      _buildInfoTile(
+                        Icons.cake_outlined,
+                        "Birthday",
+                        "15 June 1998",
+                        primaryTextColor,
+                      ),
+                      _buildDivider(dividerColor),
+                      _buildInfoTile(
+                        Icons.transgender,
+                        "Gender",
+                        "Female",
+                        primaryTextColor,
+                      ),
+                    ],
+                  ),
 
-                  SizedBox(height: 25.h),
-                  _buildSectionTitle("Contact Details"),
-                  SizedBox(height: 12.h),
+                  const SizedBox(height: 25),
+                  _buildSectionTitle("Contact Details", primaryTextColor),
+                  const SizedBox(height: 12),
 
-                  _buildInfoCard([
-                    _buildInfoTile(
-                      Icons.phone_android,
-                      "Phone",
-                      "+20 123 456 7890",
-                    ),
-                    _buildDivider(),
-                    _buildInfoTile(
-                      Icons.location_on_outlined,
-                      "Location",
-                      "Cairo, Egypt",
-                    ),
-                  ]),
+                  _buildInfoCard(
+                    cardColor: cardColor,
+                    isDark: isDark,
+                    children: [
+                      _buildInfoTile(
+                        Icons.phone_android,
+                        "Phone",
+                        "+20 123 456 7890",
+                        primaryTextColor,
+                      ),
+                      _buildDivider(dividerColor),
+                      _buildInfoTile(
+                        Icons.location_on_outlined,
+                        "Location",
+                        "Cairo, Egypt",
+                        primaryTextColor,
+                      ),
+                    ],
+                  ),
 
-                  SizedBox(height: 40.h),
+                  const SizedBox(height: 40),
 
                   GestureDetector(
                     onTap: () {
-                      // هنا تفتحي صفحة التعديل
+                      // تعديل البيانات
                     },
                     child: Container(
                       width: double.infinity,
-                      height: 58.h,
+                      height: 55, // رقم ثابت
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(18.r),
+                        borderRadius: BorderRadius.circular(15),
                         gradient: const LinearGradient(
                           begin: Alignment.topRight,
                           end: Alignment.bottomLeft,
@@ -153,17 +178,17 @@ class PersonalInfoScreen extends StatelessWidget {
                         boxShadow: [
                           BoxShadow(
                             color: primaryGreen.withOpacity(0.3),
-                            blurRadius: 15.r,
-                            offset: Offset(0, 8.h),
+                            blurRadius: 12,
+                            offset: const Offset(0, 6),
                           ),
                         ],
                       ),
-                      child: Center(
+                      child: const Center(
                         child: Text(
                           "Edit Personal Info",
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 17.sp,
+                            fontSize: 16,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -179,27 +204,31 @@ class PersonalInfoScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionTitle(String title) {
+  Widget _buildSectionTitle(String title, Color textColor) {
     return Text(
       title,
       style: TextStyle(
-        color: Color(0xFF1A1D3D),
-        fontSize: 16.sp,
+        color: textColor,
+        fontSize: 16,
         fontWeight: FontWeight.bold,
       ),
     );
   }
 
-  Widget _buildInfoCard(List<Widget> children) {
+  Widget _buildInfoCard({
+    required Color cardColor,
+    required bool isDark,
+    required List<Widget> children,
+  }) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20.r),
+        color: cardColor,
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.02),
-            blurRadius: 20.r,
-            offset: Offset(0, 10.h),
+            color: Colors.black.withOpacity(isDark ? 0.2 : 0.02),
+            blurRadius: 15,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
@@ -207,48 +236,53 @@ class PersonalInfoScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoTile(IconData icon, String label, String value) {
+  Widget _buildInfoTile(
+    IconData icon,
+    String label,
+    String value,
+    Color textColor,
+  ) {
     return ListTile(
-      contentPadding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 4.h),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       leading: Container(
-        padding: EdgeInsets.all(8.w),
+        padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: Color(0xff35CA60).withOpacity(0.1),
-          borderRadius: BorderRadius.circular(12.r),
+          color: const Color(0xff35CA60).withOpacity(0.1),
+          borderRadius: BorderRadius.circular(10),
         ),
-        child: Icon(icon, color: Color(0xff35CA60), size: 22.sp),
+        child: Icon(icon, color: Color(0xff35CA60), size: 22),
       ),
       title: Text(
         label,
         style: TextStyle(
           color: Colors.grey,
-          fontSize: 12.sp,
+          fontSize: 12,
           fontWeight: FontWeight.w500,
         ),
       ),
       subtitle: Text(
         value,
         style: TextStyle(
-          color: Color(0xFF1A1D3D),
-          fontSize: 15.sp,
+          color: textColor,
+          fontSize: 15,
           fontWeight: FontWeight.w600,
         ),
       ),
-      trailing: Icon(
+      trailing: const Icon(
         Icons.arrow_forward_ios,
-        size: 12.sp,
+        size: 12,
         color: Colors.grey,
       ),
     );
   }
 
-  Widget _buildDivider() {
+  Widget _buildDivider(Color color) {
     return Divider(
-      height: 1.h,
-      thickness: 1.h,
-      color: Colors.grey.shade50,
-      indent: 70.w,
-      endIndent: 20.w,
+      height: 1,
+      thickness: 1,
+      color: color,
+      indent: 65,
+      endIndent: 16,
     );
   }
 }

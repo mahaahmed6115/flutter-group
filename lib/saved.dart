@@ -10,8 +10,8 @@ class SavedJobsScreen extends StatefulWidget {
 }
 
 class _SavedJobsScreenState extends State<SavedJobsScreen> {
-  // دالة الحذف من داخل صفحة السيفد وإظهار رسالة تأكيد
-  void _removeFromSaved(int index) {
+  // دالة الحذف وإظهار رسالة تأكيد متوافقة مع الثيم
+  void _removeFromSaved(int index, bool isDark) {
     setState(() {
       savedJobs.removeAt(index);
     });
@@ -19,74 +19,98 @@ class _SavedJobsScreenState extends State<SavedJobsScreen> {
     ScaffoldMessenger.of(context).clearSnackBars();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: const Text('Removed from Saved'),
-        duration: const Duration(milliseconds: 800),
+        content: const Text(
+          'Removed from Saved',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+        ),
+        duration: const Duration(milliseconds: 1200),
         behavior: SnackBarBehavior.floating,
-        backgroundColor: const Color(0xFF1A1D3D),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
+        // تغيير لون الخلفية بناءً على الثيم عشان يظهر بوضوح
+        backgroundColor: isDark
+            ? const Color(0xFF333333)
+            : const Color(0xFF1A1D3D),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10.r),
+        ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    // تعريف متغيرات الألوان للدارك مود
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF121212) : const Color(0xFFF9F9F9);
+    final cardColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final textColor = isDark ? Colors.white : const Color(0xFF1A1D3D);
+
     return ScreenUtilInit(
       designSize: const Size(440, 956),
       minTextAdapt: true,
       builder: (context, child) => Scaffold(
-        backgroundColor: const Color(0xFFF9F9F9),
+        backgroundColor: bgColor, // استخدام لون الخلفية المتغير
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: cardColor, // لون الـ AppBar يتبع الكروت
           elevation: 0.5,
           centerTitle: false,
           leading: IconButton(
             icon: Icon(
               Icons.arrow_back_ios,
-              color: const Color(0xFF1A1D3D),
+              color: textColor, // لون السهم يتغير مع الثيم
               size: 20.w,
             ),
             onPressed: () {
               Navigator.pushReplacement(
                 context,
-                MaterialPageRoute(
-                  builder: (context) => Homepage(),
-                ),
+                MaterialPageRoute(builder: (context) => const Homepage()),
               );
             },
           ),
           title: Text(
             'Save Page',
             style: TextStyle(
-              color: const Color(0xFF1A1D3D),
+              color: textColor, // لون النص الأساسي
               fontWeight: FontWeight.bold,
               fontSize: 22.sp,
             ),
           ),
         ),
         body: savedJobs.isEmpty
-            ? _buildEmptyState()
+            ? _buildEmptyState(textColor)
             : ListView.builder(
-          padding: EdgeInsets.all(20.w),
-          itemCount: savedJobs.length,
-          itemBuilder: (context, index) {
-            final job = savedJobs[index];
-            return _buildSavedJobCard(job, index);
-          },
-        ),
+                padding: EdgeInsets.all(20.w),
+                itemCount: savedJobs.length,
+                itemBuilder: (context, index) {
+                  final job = savedJobs[index];
+                  return _buildSavedJobCard(
+                    job,
+                    index,
+                    cardColor,
+                    textColor,
+                    isDark,
+                  );
+                },
+              ),
       ),
     );
   }
 
-  Widget _buildSavedJobCard(Map<String, dynamic> job, int index) {
+  Widget _buildSavedJobCard(
+    Map<String, dynamic> job,
+    int index,
+    Color cardColor,
+    Color textColor,
+    bool isDark,
+  ) {
     return Container(
       margin: EdgeInsets.only(bottom: 15.h),
       padding: EdgeInsets.all(15.w),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cardColor, // لون الكارت يتغير حسب الثيم
         borderRadius: BorderRadius.circular(16.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.02),
+            color: Colors.black.withOpacity(isDark ? 0.2 : 0.02),
             blurRadius: 10.r,
             offset: Offset(0, 4.h),
           ),
@@ -113,7 +137,7 @@ class _SavedJobsScreenState extends State<SavedJobsScreen> {
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16.sp,
-                    color: const Color(0xFF1A1D3D),
+                    color: textColor, // لون المسمى الوظيفي
                   ),
                 ),
                 SizedBox(height: 4.h),
@@ -135,14 +159,14 @@ class _SavedJobsScreenState extends State<SavedJobsScreen> {
           ),
           IconButton(
             icon: Icon(Icons.bookmark, color: Colors.yellow, size: 28.r),
-            onPressed: () => _removeFromSaved(index),
+            onPressed: () => _removeFromSaved(index, isDark),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(Color textColor) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -156,7 +180,7 @@ class _SavedJobsScreenState extends State<SavedJobsScreen> {
           Text(
             'Your list is empty',
             style: TextStyle(
-              color: const Color(0xFF1A1D3D),
+              color: textColor, // لون النص يتغير حسب الثيم
               fontSize: 18.sp,
               fontWeight: FontWeight.bold,
             ),

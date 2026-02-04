@@ -6,13 +6,29 @@ class ProposalsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 1. تحديد حالة الثيم والألوان المتغيرة
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     const Color primaryGreen = Color(0xff35CA60);
     const Color darkGreen = Color(0xFF0B6A4D);
-    const Color scaffoldBg = Color(0xFFF8FAFC);
-    const Color darkBlue = Color(0xFF1A1D3D);
+
+    // ألوان تتغير بناءً على الوضع
+    final Color scaffoldBg = isDark
+        ? const Color(0xFF121212)
+        : const Color(0xFFF8FAFC);
+    final Color cardColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final Color primaryTextColor = isDark
+        ? Colors.white
+        : const Color(0xFF1A1D3D);
+    final Color secondaryTextColor = isDark
+        ? Colors.white70
+        : Colors.grey.shade700;
+    final Color footerColor = isDark
+        ? Colors.white.withOpacity(0.05)
+        : Colors.grey.shade50.withOpacity(0.5);
 
     return Scaffold(
-      backgroundColor: scaffoldBg,
+      backgroundColor: scaffoldBg, // الخلفية المتغيرة
       body: CustomScrollView(
         slivers: [
           // الهيدر الفخم بالتدرج المعتاد
@@ -68,7 +84,7 @@ class ProposalsScreen extends StatelessWidget {
                     Text(
                       "Active Proposals",
                       style: TextStyle(
-                        color: darkBlue,
+                        color: primaryTextColor, // لون النص المتغير
                         fontSize: 18.sp,
                         fontWeight: FontWeight.bold,
                       ),
@@ -90,8 +106,12 @@ class ProposalsScreen extends StatelessWidget {
                   budget: "\$1,200",
                   duration: "3 Weeks",
                   description:
-                  "I will provide a modern UI/UX design using Flutter with full responsive layouts...",
+                      "I will provide a modern UI/UX design using Flutter with full responsive layouts...",
                   isUrgent: true,
+                  cardColor: cardColor,
+                  textColor: primaryTextColor,
+                  subTextColor: secondaryTextColor,
+                  footerColor: footerColor,
                 ),
                 _buildProposalCard(
                   title: "Dashboard UI Kit",
@@ -99,8 +119,12 @@ class ProposalsScreen extends StatelessWidget {
                   budget: "\$800",
                   duration: "10 Days",
                   description:
-                  "Creating a clean and minimal dashboard for a medical management system...",
+                      "Creating a clean and minimal dashboard for a medical management system...",
                   isUrgent: false,
+                  cardColor: cardColor,
+                  textColor: primaryTextColor,
+                  subTextColor: secondaryTextColor,
+                  footerColor: footerColor,
                 ),
                 _buildProposalCard(
                   title: "E-commerce App Design",
@@ -108,8 +132,12 @@ class ProposalsScreen extends StatelessWidget {
                   budget: "\$2,500",
                   duration: "1 Month",
                   description:
-                  "Complete design system from user flow to high-fidelity prototypes...",
+                      "Complete design system from user flow to high-fidelity prototypes...",
                   isUrgent: false,
+                  cardColor: cardColor,
+                  textColor: primaryTextColor,
+                  subTextColor: secondaryTextColor,
+                  footerColor: footerColor,
                 ),
 
                 SizedBox(height: 30.h),
@@ -134,13 +162,17 @@ class ProposalsScreen extends StatelessWidget {
     required String duration,
     required String description,
     required bool isUrgent,
+    required Color cardColor, // باراميتر جديد
+    required Color textColor, // باراميتر جديد
+    required Color subTextColor, // باراميتر جديد
+    required Color footerColor, // باراميتر جديد
   }) {
     const Color primaryGreen = Color(0xff35CA60);
 
     return Container(
       margin: EdgeInsets.only(bottom: 20.h),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cardColor, // لون الكارت الديناميكي
         borderRadius: BorderRadius.circular(22.r),
         boxShadow: [
           BoxShadow(
@@ -165,7 +197,7 @@ class ProposalsScreen extends StatelessWidget {
                       child: Text(
                         title,
                         style: TextStyle(
-                          color: Color(0xFF1A1D3D),
+                          color: textColor, // لون العنوان المتغير
                           fontSize: 16.sp,
                           fontWeight: FontWeight.bold,
                         ),
@@ -195,7 +227,10 @@ class ProposalsScreen extends StatelessWidget {
                 SizedBox(height: 4.h),
                 Text(
                   client,
-                  style: TextStyle(color: Colors.grey.shade500, fontSize: 13.sp),
+                  style: TextStyle(
+                    color: Colors.grey.shade500,
+                    fontSize: 13.sp,
+                  ),
                 ),
               ],
             ),
@@ -207,18 +242,18 @@ class ProposalsScreen extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: Colors.grey.shade700,
+                color: subTextColor, // لون الوصف المتغير
                 fontSize: 13.sp,
                 height: 1.4.h,
               ),
             ),
           ),
           SizedBox(height: 15.h),
-          Divider(height: 1.h),
+          Divider(height: 1.h, color: Colors.grey.withOpacity(0.1)),
           Container(
             padding: EdgeInsets.all(16.w),
             decoration: BoxDecoration(
-              color: Colors.grey.shade50.withOpacity(0.5),
+              color: footerColor, // لون الفوتر المتغير
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(22.r),
                 bottomRight: Radius.circular(22.r),
@@ -227,8 +262,16 @@ class ProposalsScreen extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildProposalInfo(Icons.payments_outlined, budget),
-                _buildProposalInfo(Icons.timer_outlined, duration),
+                _buildProposalInfo(
+                  Icons.payments_outlined,
+                  budget,
+                  subTextColor,
+                ),
+                _buildProposalInfo(
+                  Icons.timer_outlined,
+                  duration,
+                  subTextColor,
+                ),
                 Text(
                   "View Details",
                   style: TextStyle(
@@ -245,7 +288,7 @@ class ProposalsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildProposalInfo(IconData icon, String text) {
+  Widget _buildProposalInfo(IconData icon, String text, Color color) {
     return Row(
       children: [
         Icon(icon, size: 16.sp, color: Colors.grey.shade600),
@@ -253,7 +296,7 @@ class ProposalsScreen extends StatelessWidget {
         Text(
           text,
           style: TextStyle(
-            color: Colors.grey.shade800,
+            color: color, // لون النص المتغير
             fontSize: 13.sp,
             fontWeight: FontWeight.w600,
           ),

@@ -17,7 +17,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   // 2. عمل Controllers لكل خانة عشان نعرف نجمع الأرقام
   final List<TextEditingController> _controllers = List.generate(
     5,
-        (_) => TextEditingController(),
+    (_) => TextEditingController(),
   );
 
   final Color _primaryColor = const Color(0xff43B343);
@@ -27,12 +27,13 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   String get otpCode =>
       _controllers.map((controller) => controller.text).join();
 
-  Widget _buildOtpField(int index) {
+  // تعديل الميثود لتستقبل الألوان كـ parameters عشان م تضربش إيرور
+  Widget _buildOtpField(int index, Color fieldBg, Color textColor) {
     return Container(
       width: 60.w,
       height: 60.h,
       decoration: BoxDecoration(
-        color: Colors.grey[100],
+        color: fieldBg, // استخدام اللون الممرر
         borderRadius: BorderRadius.circular(15.r),
         border: Border.all(
           color: _focusNodes[index].hasFocus
@@ -50,7 +51,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
           style: TextStyle(
             fontSize: 24.sp,
             fontWeight: FontWeight.bold,
-            color: _titleColor,
+            color: textColor, // استخدام اللون الممرر
           ),
           inputFormatters: [
             LengthLimitingTextInputFormatter(1),
@@ -86,17 +87,20 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // تعريف الألوان داخل الـ build
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF121212) : Colors.white;
+    final textColor = isDark ? Colors.white : _titleColor;
+    final fieldFillColor = isDark ? const Color(0xFF1E1E1E) : Colors.grey[100];
+    final iconColor = isDark ? Colors.white : Colors.black;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: bgColor,
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.transparent,
         leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios_new,
-            color: Colors.black,
-            size: 22.sp,
-          ),
+          icon: Icon(Icons.arrow_back_ios_new, color: iconColor, size: 22.sp),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -112,7 +116,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 style: TextStyle(
                   fontSize: 32.sp,
                   fontWeight: FontWeight.bold,
-                  color: _titleColor,
+                  color: textColor,
                 ),
               ),
               SizedBox(height: 12.h),
@@ -120,13 +124,13 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 text: TextSpan(
                   style: TextStyle(
                     fontSize: 16.sp,
-                    color: Colors.grey,
+                    color: isDark ? Colors.white70 : Colors.grey,
                     height: 1.5,
                   ),
                   children: [
                     const TextSpan(text: "We sent a reset link to "),
                     TextSpan(
-                      text: widget.email, // استخدام الإيميل الحقيقي الممرر
+                      text: widget.email,
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         color: _primaryColor,
@@ -141,7 +145,11 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
               SizedBox(height: 50.h),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: List.generate(5, (index) => _buildOtpField(index)),
+                // تمرير المتغيرات للميثود هنا
+                children: List.generate(
+                  5,
+                  (index) => _buildOtpField(index, fieldFillColor!, textColor),
+                ),
               ),
               SizedBox(height: 60.h),
               SizedBox(
@@ -151,36 +159,36 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                   onPressed: otpCode.length < 5
                       ? null
                       : () {
-                    // 3. تمرير الإيميل والكود لصفحة الباسورد الجديد
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            Newpass(email: widget.email, code: otpCode),
-                      ),
-                    );
-                  },
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  Newpass(email: widget.email, code: otpCode),
+                            ),
+                          );
+                        },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: _primaryColor,
-                    disabledBackgroundColor: Colors.grey[300],
+                    disabledBackgroundColor: isDark
+                        ? Colors.white10
+                        : Colors.grey[300],
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(15.r),
                     ),
                     elevation: 5,
                     shadowColor: _primaryColor.withOpacity(0.3),
                   ),
-                  child: Text(
+                  child: const Text(
                     "Verify Code",
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 18.sp,
+                      fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
               ),
               SizedBox(height: 30.h),
-              // ... باقي كود Resend email كما هو
             ],
           ),
         ),

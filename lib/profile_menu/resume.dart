@@ -10,7 +10,6 @@ class AppColors {
   static const Color primaryGreen = Color(0xff35CA60);
   static const Color darkGreen = Color(0xFF0B6A4D);
   static const Color textDark = Color(0xFF1A1D3D);
-  static const Color scaffoldBg = Color(0xFFF8FAF9);
 }
 
 class ResumeUploadScreen extends StatefulWidget {
@@ -97,24 +96,33 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // 1. تحديد حالة الثيم والألوان الديناميكية
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = isDark
+        ? const Color(0xFF121212)
+        : const Color(0xFFF8FAF9);
+    final cardColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final primaryTextColor = isDark ? Colors.white : AppColors.textDark;
+    final appBarBg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBg,
+      backgroundColor: scaffoldBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: appBarBg,
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back_ios_new,
-            color: AppColors.textDark,
+            color: primaryTextColor,
             size: 20.sp,
           ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Resume & Portfolio',
           style: TextStyle(
-            color: AppColors.textDark,
+            color: primaryTextColor,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -124,26 +132,30 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _sectionTitle('Resume / CV'),
+            _sectionTitle('Resume / CV', primaryTextColor),
             SizedBox(height: 14.h),
 
-            /// ✅ تم حل مشكلة الـ Overflow هنا
-            _cvCard(),
+            _cvCard(cardColor, primaryTextColor),
 
             SizedBox(height: 30.h),
-            _sectionTitle('Portfolio'),
+            _sectionTitle('Portfolio', primaryTextColor),
             SizedBox(height: 14.h),
 
             _textCard(
               title: 'Portfolio Link',
               hint: 'https://your-portfolio.com',
               controller: portfolioController,
+              cardColor: cardColor,
+              textColor: primaryTextColor,
+              isDark: isDark,
             ),
 
             _uploadRow(
               title: 'Upload Slides (PDF)',
               uploaded: slidesUploaded,
               onTap: pickSlides,
+              cardColor: cardColor,
+              textColor: primaryTextColor,
             ),
 
             _textCard(
@@ -151,12 +163,17 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
               hint: 'Short description or link',
               controller: caseStudyController,
               maxLines: 2,
+              cardColor: cardColor,
+              textColor: primaryTextColor,
+              isDark: isDark,
             ),
 
             _uploadRow(
               title: 'Upload Images',
               uploaded: imagesUploaded,
               onTap: pickImages,
+              cardColor: cardColor,
+              textColor: primaryTextColor,
             ),
 
             SizedBox(height: 90.h),
@@ -168,9 +185,9 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
     );
   }
 
-  // ================= CV Card (حل مشكلة الـ Overflow) =================
+  // ================= CV Card =================
 
-  Widget _cvCard() {
+  Widget _cvCard(Color cardColor, Color textColor) {
     return DottedBorder(
       color: AppColors.primaryGreen.withOpacity(.6),
       dashPattern: const [6, 4],
@@ -178,15 +195,14 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
       radius: const Radius.circular(18),
       child: Container(
         width: double.infinity,
-        // ✅ شيلنا الارتفاع الثابت (180) وخلينا الـ Padding هو اللي يحدد الحجم
         padding: EdgeInsets.symmetric(vertical: 24.h, horizontal: 20.w),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: cardColor,
           borderRadius: BorderRadius.circular(18),
         ),
         child: cvStatus == UploadStatus.initial
             ? Column(
-                mainAxisSize: MainAxisSize.min, // ✅ لمنع الـ Overflow
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
                     Icons.upload_file,
@@ -200,7 +216,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
                     style: TextStyle(
                       fontSize: 14.sp,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textDark,
+                      color: textColor,
                     ),
                   ),
                   SizedBox(height: 16.h),
@@ -213,22 +229,19 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
                 children: [
                   Text(
                     "Uploading...",
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      color: AppColors.textDark,
-                    ),
+                    style: TextStyle(fontSize: 14.sp, color: textColor),
                   ),
                   SizedBox(height: 15.h),
                   LinearProgressIndicator(
                     value: progress,
-                    backgroundColor: Colors.grey.shade100,
+                    backgroundColor: Colors.grey.shade100.withOpacity(0.1),
                     color: AppColors.primaryGreen,
                     minHeight: 6,
                   ),
                   SizedBox(height: 10.h),
                   Text(
                     "${(progress * 100).toInt()}%",
-                    style: TextStyle(fontSize: 12.sp),
+                    style: TextStyle(fontSize: 12.sp, color: textColor),
                   ),
                 ],
               )
@@ -246,6 +259,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 14.sp,
+                            color: textColor,
                           ),
                         ),
                         Text(
@@ -268,6 +282,8 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
     required String title,
     required bool uploaded,
     required VoidCallback onTap,
+    required Color cardColor,
+    required Color textColor,
   }) {
     return InkWell(
       onTap: onTap,
@@ -275,7 +291,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
         margin: EdgeInsets.only(bottom: 14.h),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: cardColor,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
@@ -288,10 +304,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textDark,
-                ),
+                style: TextStyle(fontWeight: FontWeight.w600, color: textColor),
               ),
             ),
             const Icon(Icons.chevron_right, color: Colors.grey),
@@ -305,13 +318,16 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
     required String title,
     required String hint,
     required TextEditingController controller,
+    required Color cardColor,
+    required Color textColor,
+    required bool isDark,
     int maxLines = 1,
   }) {
     return Container(
       margin: EdgeInsets.only(bottom: 14.h),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cardColor,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -319,20 +335,20 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
         children: [
           Text(
             title,
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              color: AppColors.textDark,
-            ),
+            style: TextStyle(fontWeight: FontWeight.bold, color: textColor),
           ),
           const SizedBox(height: 8),
           TextField(
             controller: controller,
             maxLines: maxLines,
+            style: TextStyle(color: textColor),
             decoration: InputDecoration(
               hintText: hint,
               hintStyle: const TextStyle(color: Colors.grey),
               filled: true,
-              fillColor: Colors.grey.shade50,
+              fillColor: isDark
+                  ? Colors.white.withOpacity(0.05)
+                  : Colors.grey.shade50,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide.none,
@@ -408,13 +424,13 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
     );
   }
 
-  Widget _sectionTitle(String text) {
+  Widget _sectionTitle(String text, Color textColor) {
     return Text(
       text,
       style: TextStyle(
         fontSize: 17.sp,
         fontWeight: FontWeight.bold,
-        color: AppColors.textDark,
+        color: textColor,
       ),
     );
   }

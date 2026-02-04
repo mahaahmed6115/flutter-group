@@ -10,8 +10,13 @@ class Succespas extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 1. تحديد حالة الثيم والألوان الديناميكية
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF121212) : Colors.white;
+    final textColor = isDark ? Colors.white : _titleColor;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: bgColor, // استخدام خلفية الصفحة المتغيرة
 
       body: SafeArea(
         child: Center(
@@ -60,7 +65,7 @@ class Succespas extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 30.sp,
                     fontWeight: FontWeight.bold,
-                    color: _titleColor,
+                    color: textColor, // لون العنوان يتغير
                   ),
                 ),
 
@@ -72,7 +77,9 @@ class Succespas extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 16.sp,
-                    color: Colors.grey,
+                    color: isDark
+                        ? Colors.white70
+                        : Colors.grey, // لون الوصف يتغير
                     height: 1.5,
                   ),
                 ),
@@ -87,9 +94,7 @@ class Succespas extends StatelessWidget {
                     onPressed: () {
                       Navigator.pushReplacement(
                         context,
-                        MaterialPageRoute(
-                          builder: (_) => const Login(),
-                        ),
+                        MaterialPageRoute(builder: (_) => const Login()),
                       );
                     },
                     style: ElevatedButton.styleFrom(

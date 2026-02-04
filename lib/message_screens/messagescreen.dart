@@ -57,30 +57,34 @@ class MessagesScreen extends StatefulWidget {
 class _MessagesScreenState extends State<MessagesScreen> {
   @override
   Widget build(BuildContext context) {
+    // تعريف متغيرات الألوان للدارك مود
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF121212) : const Color(0xFFF8FAFB);
+    final cardColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final textColor = isDark ? Colors.white : const Color(0xFF1A1D3D);
+    final subTextColor = isDark ? Colors.white70 : Colors.grey;
+    final searchBarColor = isDark
+        ? const Color(0xFF2C2C2C)
+        : const Color(0xFFF4F6F8);
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFB),
+      backgroundColor: bgColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: cardColor,
         elevation: 0.5,
         leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios,
-            color: const Color(0xFF1A1D3D),
-            size: 20.w,
-          ),
+          icon: Icon(Icons.arrow_back_ios, color: textColor, size: 20.w),
           onPressed: () {
             Navigator.pushReplacement(
               context,
-              MaterialPageRoute(
-                builder: (context) => Homepage(),
-              ),
+              MaterialPageRoute(builder: (context) => const Homepage()),
             );
           },
         ),
         title: Text(
           'Messages',
           style: TextStyle(
-            color: const Color(0xFF1A1D3D),
+            color: textColor,
             fontWeight: FontWeight.bold,
             fontSize: 22.sp,
           ),
@@ -88,21 +92,39 @@ class _MessagesScreenState extends State<MessagesScreen> {
       ),
       body: Column(
         children: [
-          _buildSearchBar(),
-          _buildQuickFilters(context),
+          _buildSearchBar(cardColor, searchBarColor, textColor),
+          _buildQuickFilters(context, cardColor),
           Expanded(
             child: ListView(
               physics: const BouncingScrollPhysics(),
               padding: EdgeInsets.symmetric(horizontal: 16.w),
               children: [
-                _buildHeaderSection('Companies'),
+                _buildHeaderSection('Companies', textColor),
                 ...companyMessages
-                    .map((msg) => _buildDismissibleTile(msg, companyMessages))
+                    .map(
+                      (msg) => _buildDismissibleTile(
+                        msg,
+                        companyMessages,
+                        cardColor,
+                        textColor,
+                        subTextColor,
+                        isDark,
+                      ),
+                    )
                     .toList(),
                 SizedBox(height: 20.h),
-                _buildHeaderSection('Individual Messages'),
+                _buildHeaderSection('Individual Messages', textColor),
                 ...individualMessages
-                    .map((msg) => _buildDismissibleTile(msg, individualMessages))
+                    .map(
+                      (msg) => _buildDismissibleTile(
+                        msg,
+                        individualMessages,
+                        cardColor,
+                        textColor,
+                        subTextColor,
+                        isDark,
+                      ),
+                    )
                     .toList(),
               ],
             ),
@@ -112,7 +134,14 @@ class _MessagesScreenState extends State<MessagesScreen> {
     );
   }
 
-  Widget _buildDismissibleTile(Map<String, dynamic> msg, List list) {
+  Widget _buildDismissibleTile(
+    Map<String, dynamic> msg,
+    List list,
+    Color cardColor,
+    Color textColor,
+    Color subTextColor,
+    bool isDark,
+  ) {
     return Dismissible(
       key: UniqueKey(),
       direction: DismissDirection.startToEnd,
@@ -121,11 +150,23 @@ class _MessagesScreenState extends State<MessagesScreen> {
           archiveList.add(msg);
           list.remove(msg);
         });
+        // تعديل الـ SnackBar عشان يظهر في الدارك مود
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text("${msg['name']} moved to Archive"),
+            content: Text(
+              "${msg['name']} moved to Archive",
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
+            ),
             behavior: SnackBarBehavior.floating,
-            backgroundColor: const Color(0xFF1A1D3D),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10.r),
+            ),
+            backgroundColor: isDark
+                ? const Color(0xFF333333)
+                : const Color(0xFF1A1D3D), // لون ديناميكي للسناك بار
           ),
         );
       },
@@ -153,14 +194,14 @@ class _MessagesScreenState extends State<MessagesScreen> {
           ],
         ),
       ),
-      child: _buildMessageTile(msg),
+      child: _buildMessageTile(msg, cardColor, textColor, subTextColor),
     );
   }
 
-  Widget _buildQuickFilters(BuildContext context) {
+  Widget _buildQuickFilters(BuildContext context, Color barColor) {
     return Container(
       height: 50.h,
-      color: Colors.white,
+      color: barColor,
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: EdgeInsets.only(left: 16.w, bottom: 10.h),
@@ -217,12 +258,17 @@ class _MessagesScreenState extends State<MessagesScreen> {
     );
   }
 
-  Widget _buildMessageTile(Map<String, dynamic> msg) {
+  Widget _buildMessageTile(
+    Map<String, dynamic> msg,
+    Color cardColor,
+    Color textColor,
+    Color subTextColor,
+  ) {
     return Container(
       margin: EdgeInsets.only(bottom: 12.h),
       padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cardColor,
         borderRadius: BorderRadius.circular(16.r),
         boxShadow: [
           BoxShadow(
@@ -258,7 +304,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16.sp,
-                        color: const Color(0xFF1A1D3D),
+                        color: textColor,
                       ),
                     ),
                     Text(
@@ -272,7 +318,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                   msg['sub'],
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: Colors.grey, fontSize: 13.sp),
+                  style: TextStyle(color: subTextColor, fontSize: 13.sp),
                 ),
               ],
             ),
@@ -298,19 +344,21 @@ class _MessagesScreenState extends State<MessagesScreen> {
     );
   }
 
-  Widget _buildSearchBar() {
+  Widget _buildSearchBar(Color barColor, Color fieldColor, Color textColor) {
     return Container(
-      color: Colors.white,
+      color: barColor,
       padding: EdgeInsets.all(16.w),
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFFF4F6F8),
+          color: fieldColor,
           borderRadius: BorderRadius.circular(12.r),
         ),
         child: TextField(
+          style: TextStyle(color: textColor),
           decoration: InputDecoration(
             hintText: 'Search conversations...',
-            prefixIcon: Icon(Icons.search, color: Colors.grey, size: 20.sp),
+            hintStyle: const TextStyle(color: Colors.grey),
+            prefixIcon: const Icon(Icons.search, color: Colors.grey, size: 20),
             border: InputBorder.none,
             contentPadding: EdgeInsets.symmetric(vertical: 12.h),
           ),
@@ -319,7 +367,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
     );
   }
 
-  Widget _buildHeaderSection(String title) {
+  Widget _buildHeaderSection(String title, Color textColor) {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 16.h),
       child: Text(
@@ -327,7 +375,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
         style: TextStyle(
           fontSize: 16.sp,
           fontWeight: FontWeight.bold,
-          color: const Color(0xFF1A1D3D),
+          color: textColor,
         ),
       ),
     );

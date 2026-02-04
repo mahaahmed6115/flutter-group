@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
+import 'package:hireup/main.dart'; // مهم جداً عشان themeNotifier
 import 'package:hireup/profile_menu/applications.dart';
 import 'package:hireup/profile_menu/firstaiscreen.dart';
 import 'package:hireup/profile_menu/personal.dart' show PersonalInfoScreen;
@@ -8,8 +8,7 @@ import 'package:hireup/profile_menu/premium.dart';
 import 'package:hireup/profile_menu/proposl.dart' show ProposalsScreen;
 import 'package:hireup/profile_menu/resume.dart';
 import 'package:hireup/profile_menu/setting.dart';
-import 'package:hireup/profile_menu/viewprofile.dart'
-    show ViewProfile, viewprofile;
+import 'package:hireup/profile_menu/viewprofile.dart' show ViewProfile;
 import 'package:hireup/sign_in_screens/login.dart';
 
 class Profilemenu extends StatelessWidget {
@@ -17,6 +16,11 @@ class Profilemenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 1. تحديد حالة الثيم والألوان الديناميكية
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final dialogBgColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final primaryTextColor = isDark ? Colors.white : const Color(0xFF1A1D3D);
+
     const Color themeGreen = Color(0xff35CA60);
     const Color darkGreen = Color(0xFF0B6A4D);
 
@@ -26,7 +30,7 @@ class Profilemenu extends StatelessWidget {
       child: Container(
         width: double.infinity,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: dialogBgColor, // لون الخلفية المتغير
           borderRadius: BorderRadius.circular(30.r),
         ),
         child: Stack(
@@ -44,7 +48,7 @@ class Profilemenu extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 22.sp,
                         fontWeight: FontWeight.bold,
-                        color: const Color(0xFF1A1D3D),
+                        color: primaryTextColor, // لون النص المتغير
                       ),
                     ),
                     SizedBox(height: 5.h),
@@ -60,10 +64,9 @@ class Profilemenu extends StatelessWidget {
                       ],
                     ),
                     SizedBox(height: 10.h),
-                    // ✅ تم تعديل هذا الجزء ليفتح صفحة ViewProfile
                     GestureDetector(
                       onTap: () {
-                        Navigator.pop(context); // بنقفل الـ Dialog الأول
+                        Navigator.pop(context);
                         Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -74,7 +77,9 @@ class Profilemenu extends StatelessWidget {
                       child: Text(
                         'View Profile',
                         style: TextStyle(
-                          color: darkGreen,
+                          color: isDark
+                              ? themeGreen
+                              : darkGreen, // لون أخضر أوضح في الدارك
                           fontWeight: FontWeight.w600,
                           decoration: TextDecoration.underline,
                           fontSize: 14.sp,
@@ -87,6 +92,7 @@ class Profilemenu extends StatelessWidget {
                       context,
                       Icons.person_outline,
                       'Personal Info',
+                      textColor: primaryTextColor,
                       onTap: () {
                         Navigator.pop(context);
                         Navigator.push(
@@ -102,6 +108,7 @@ class Profilemenu extends StatelessWidget {
                       Icons.psychology_outlined,
                       'AI Interview Trainer',
                       isAI: true,
+                      textColor: primaryTextColor,
                       onTap: () {
                         Navigator.pop(context);
                         Navigator.push(
@@ -116,6 +123,7 @@ class Profilemenu extends StatelessWidget {
                       context,
                       Icons.assignment_outlined,
                       'Applications',
+                      textColor: primaryTextColor,
                       onTap: () {
                         Navigator.pop(context);
                         Navigator.push(
@@ -130,6 +138,7 @@ class Profilemenu extends StatelessWidget {
                       context,
                       Icons.description_outlined,
                       'Proposals',
+                      textColor: primaryTextColor,
                       onTap: () {
                         Navigator.pop(context);
                         Navigator.push(
@@ -144,6 +153,7 @@ class Profilemenu extends StatelessWidget {
                       context,
                       Icons.contact_page_outlined,
                       'Resumes',
+                      textColor: primaryTextColor,
                       onTap: () {
                         Navigator.pop(context);
                         Navigator.push(
@@ -154,16 +164,29 @@ class Profilemenu extends StatelessWidget {
                         );
                       },
                     ),
+
+                    // 2. زرار الـ Dark Mode الذكي
                     _buildMenuItem(
                       context,
-                      Icons.dark_mode_outlined,
+                      themeNotifier.value == ThemeMode.light
+                          ? Icons.dark_mode_outlined
+                          : Icons.light_mode,
                       'Dark Mode',
-                      onTap: () {},
+                      textColor: primaryTextColor,
+                      onTap: () {
+                        themeNotifier.value =
+                            themeNotifier.value == ThemeMode.light
+                            ? ThemeMode.dark
+                            : ThemeMode.light;
+                        Navigator.pop(context);
+                      },
                     ),
+
                     _buildMenuItem(
                       context,
                       Icons.settings_outlined,
                       'Settings',
+                      textColor: primaryTextColor,
                       onTap: () {
                         Navigator.pop(context);
                         Navigator.push(
@@ -179,6 +202,7 @@ class Profilemenu extends StatelessWidget {
                       Icons.logout,
                       'Logout',
                       isLogout: true,
+                      textColor: primaryTextColor,
                       onTap: () {
                         Navigator.pop(context);
                         Navigator.push(
@@ -192,17 +216,10 @@ class Profilemenu extends StatelessWidget {
                       width: double.infinity,
                       height: 55.h,
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
+                        gradient: const LinearGradient(
                           colors: [themeGreen, darkGreen],
                         ),
                         borderRadius: BorderRadius.circular(15.r),
-                        boxShadow: [
-                          BoxShadow(
-                            color: themeGreen.withOpacity(0.3),
-                            blurRadius: 10.r,
-                            offset: Offset(0, 5.h),
-                          ),
-                        ],
                       ),
                       child: ElevatedButton.icon(
                         onPressed: () {
@@ -245,15 +262,11 @@ class Profilemenu extends StatelessWidget {
                 width: 100.w,
                 height: 100.h,
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade200,
+                  color: isDark
+                      ? const Color(0xFF333333)
+                      : Colors.grey.shade200,
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 4.w),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      blurRadius: 10.r,
-                    ),
-                  ],
+                  border: Border.all(color: dialogBgColor, width: 4.w),
                   image: const DecorationImage(
                     image: AssetImage('assets/images/Ellipse.png'),
                     fit: BoxFit.cover,
@@ -281,8 +294,10 @@ class Profilemenu extends StatelessWidget {
     String title, {
     bool isLogout = false,
     bool isAI = false,
+    required Color textColor, // باراميتر جديد
     VoidCallback? onTap,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return ListTile(
       leading: Container(
         padding: EdgeInsets.all(8.w),
@@ -291,7 +306,7 @@ class Profilemenu extends StatelessWidget {
               ? Colors.red.withOpacity(0.1)
               : (isAI
                     ? const Color(0xff35CA60).withOpacity(0.1)
-                    : Colors.grey.shade100),
+                    : (isDark ? Colors.white10 : Colors.grey.shade100)),
           borderRadius: BorderRadius.circular(10.r),
         ),
         child: Icon(
@@ -299,7 +314,9 @@ class Profilemenu extends StatelessWidget {
           size: 20.sp,
           color: isLogout
               ? Colors.red
-              : (isAI ? const Color(0xff35CA60) : Colors.grey.shade700),
+              : (isAI
+                    ? const Color(0xff35CA60)
+                    : (isDark ? Colors.white70 : Colors.grey.shade700)),
         ),
       ),
       title: Text(
@@ -307,19 +324,13 @@ class Profilemenu extends StatelessWidget {
         style: TextStyle(
           fontSize: 16.sp,
           fontWeight: isAI ? FontWeight.bold : FontWeight.w500,
-          color: isLogout ? Colors.red : const Color(0xFF1A1D3D),
+          color: isLogout ? Colors.red : textColor,
         ),
       ),
       trailing: isLogout
           ? null
           : Icon(Icons.arrow_forward_ios, size: 14.sp, color: Colors.grey),
-      onTap:
-          onTap ??
-          () {
-            if (isAI) {
-              // ممكن تحطي Navigator لشاشة الـ AI هنا
-            }
-          },
+      onTap: onTap,
     );
   }
 }

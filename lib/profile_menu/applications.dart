@@ -6,10 +6,23 @@ class ApplicationsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 1. تعريف الألوان الديناميكية بناءً على الثيم
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     const Color primaryGreen = Color(0xff35CA60);
     const Color darkGreen = Color(0xFF0B6A4D);
-    const Color scaffoldBg = Color(0xFFF8FAFC);
-    const Color darkBlue = Color(0xFF1A1D3D);
+
+    // ألوان الخلفية والكروت والنصوص بتتغير حسب الثيم
+    final Color scaffoldBg = isDark
+        ? const Color(0xFF121212)
+        : const Color(0xFFF8FAFC);
+    final Color cardColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final Color primaryTextColor = isDark
+        ? Colors.white
+        : const Color(0xFF1A1D3D);
+    final Color secondaryTextColor = isDark
+        ? Colors.white70
+        : Colors.grey.shade600;
 
     return Scaffold(
       backgroundColor: scaffoldBg,
@@ -63,7 +76,7 @@ class ApplicationsScreen extends StatelessWidget {
             padding: EdgeInsets.all(20.w),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
-                _buildSectionHeader("Recent Activities"),
+                _buildSectionHeader("Recent Activities", primaryTextColor),
                 SizedBox(height: 15.h),
                 _buildApplicationCard(
                   companyName: "Google",
@@ -72,6 +85,9 @@ class ApplicationsScreen extends StatelessWidget {
                   date: "24 Jan 2026",
                   logo: Icons.api,
                   statusColor: Colors.orange,
+                  cardColor: cardColor,
+                  textColor: primaryTextColor,
+                  subTextColor: secondaryTextColor,
                 ),
                 _buildApplicationCard(
                   companyName: "Spotify",
@@ -80,6 +96,9 @@ class ApplicationsScreen extends StatelessWidget {
                   date: "12 Jan 2026",
                   logo: Icons.audiotrack,
                   statusColor: primaryGreen,
+                  cardColor: cardColor,
+                  textColor: primaryTextColor,
+                  subTextColor: secondaryTextColor,
                 ),
                 _buildApplicationCard(
                   companyName: "Amazon",
@@ -88,6 +107,9 @@ class ApplicationsScreen extends StatelessWidget {
                   date: "05 Jan 2026",
                   logo: Icons.cloud_queue,
                   statusColor: Colors.redAccent,
+                  cardColor: cardColor,
+                  textColor: primaryTextColor,
+                  subTextColor: secondaryTextColor,
                 ),
                 SizedBox(height: 20.h),
                 _buildGradientButton("Find More Jobs", darkGreen, primaryGreen),
@@ -99,11 +121,11 @@ class ApplicationsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionHeader(String title) {
+  Widget _buildSectionHeader(String title, Color textColor) {
     return Text(
       title,
       style: TextStyle(
-        color: Color(0xFF1A1D3D),
+        color: textColor,
         fontSize: 18.sp,
         fontWeight: FontWeight.bold,
       ),
@@ -117,12 +139,15 @@ class ApplicationsScreen extends StatelessWidget {
     required String date,
     required IconData logo,
     required Color statusColor,
+    required Color cardColor,
+    required Color textColor,
+    required Color subTextColor,
   }) {
     return Container(
       margin: EdgeInsets.only(bottom: 15.h),
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cardColor,
         borderRadius: BorderRadius.circular(20.r),
         boxShadow: [
           BoxShadow(
@@ -153,7 +178,7 @@ class ApplicationsScreen extends StatelessWidget {
                 Text(
                   jobTitle,
                   style: TextStyle(
-                    color: Color(0xFF1A1D3D),
+                    color: textColor,
                     fontSize: 16.sp,
                     fontWeight: FontWeight.bold,
                   ),
@@ -161,7 +186,7 @@ class ApplicationsScreen extends StatelessWidget {
                 SizedBox(height: 4.h),
                 Text(
                   companyName,
-                  style: TextStyle(color: Colors.grey.shade600, fontSize: 14.sp),
+                  style: TextStyle(color: subTextColor, fontSize: 14.sp),
                 ),
               ],
             ),
@@ -171,10 +196,7 @@ class ApplicationsScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 10.w,
-                  vertical: 5.h,
-                ),
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
                 decoration: BoxDecoration(
                   color: statusColor.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(10.r),

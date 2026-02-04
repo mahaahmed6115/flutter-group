@@ -5,7 +5,7 @@ import 'package:hireup/jop_details/jopdetails.dart';
 import 'package:hireup/message_screens/messagescreen.dart';
 import 'package:hireup/profile_menu/ProfileMenu.dart';
 import 'package:hireup/saved.dart';
-import 'ai/ElevenLabsWebView.dart'; // ✅ الشات بوت
+import 'ai/ElevenLabsWebView.dart';
 
 List<Map<String, dynamic>> savedJobs = [];
 
@@ -54,15 +54,23 @@ class _HomepageState extends State<Homepage> {
 
   @override
   Widget build(BuildContext context) {
+    // تعريف متغيرات الألوان بناءً على الثيم عشان نستخدمها تحت
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final backgroundColor = isDark
+        ? const Color(0xFF121212)
+        : const Color(0xFFF9F9F9);
+    final cardColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final primaryTextColor = isDark ? Colors.white : const Color(0xFF1A1D3D);
+
     final List<Widget> _screens = [
-      _buildHomeScreenContent(),
+      _buildHomeScreenContent(backgroundColor, cardColor, primaryTextColor),
       const MessagesScreen(),
       const SavedJobsScreen(),
       const NotificationsScreen(),
     ];
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F9F9),
+      backgroundColor: backgroundColor, // تعديل اللون هنا
       body: _screens[_currentIndex],
 
       floatingActionButton: Container(
@@ -71,7 +79,10 @@ class _HomepageState extends State<Homepage> {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           gradient: const LinearGradient(
-            colors: [Color(0xFF5E8D5E), Color(0xFF3F6B3F)],
+            colors: [
+              Color.fromARGB(255, 110, 144, 110),
+              Color.fromARGB(255, 52, 98, 52),
+            ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -104,6 +115,7 @@ class _HomepageState extends State<Homepage> {
         type: BottomNavigationBarType.fixed,
         selectedItemColor: const Color(0xFF5E8D5E),
         unselectedItemColor: Colors.grey,
+        backgroundColor: cardColor, // تعديل عشان يتماشى مع الثيم
         showSelectedLabels: false,
         showUnselectedLabels: false,
         items: const [
@@ -119,7 +131,8 @@ class _HomepageState extends State<Homepage> {
     );
   }
 
-  Widget _buildHomeScreenContent() {
+  // تمرير الألوان للـ Widget الأساسي
+  Widget _buildHomeScreenContent(Color bg, Color card, Color text) {
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.symmetric(horizontal: 20.w),
@@ -127,27 +140,31 @@ class _HomepageState extends State<Homepage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(height: 20.h),
-            _buildHeader(),
+            _buildHeader(text),
             SizedBox(height: 25.h),
-            _buildSearchRow(),
+            _buildSearchRow(card),
             SizedBox(height: 30.h),
-            _buildSectionHeader('Featured Jobs'),
+            _buildSectionHeader('Featured Jobs', text),
             SizedBox(height: 15.h),
             _buildFeaturedList(),
             SizedBox(height: 30.h),
-            _buildSectionHeader('Popular Jobs'),
+            _buildSectionHeader('Popular Jobs', text),
             SizedBox(height: 15.h),
             _buildPopularJobTile(
               'Jr Executive',
               'Burger King',
               '\$96,000/y',
               'Los Angeles, US',
+              card,
+              text,
             ),
             _buildPopularJobTile(
               'Product Manager',
               'Beats',
               '\$84,000/y',
               'Florida, US',
+              card,
+              text,
             ),
           ],
         ),
@@ -155,7 +172,7 @@ class _HomepageState extends State<Homepage> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(Color textColor) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -171,7 +188,7 @@ class _HomepageState extends State<Homepage> {
               style: TextStyle(
                 fontSize: 24.sp,
                 fontWeight: FontWeight.bold,
-                color: const Color(0xFF1A1D3D),
+                color: textColor, // استخدام اللون المتغير
               ),
             ),
           ],
@@ -188,22 +205,23 @@ class _HomepageState extends State<Homepage> {
     );
   }
 
-  Widget _buildSearchRow() {
+  Widget _buildSearchRow(Color cardColor) {
     return Row(
       children: [
         Expanded(
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 15.w),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: cardColor, // لون الكارت المتغير
               borderRadius: BorderRadius.circular(12.r),
-              border: Border.all(color: Colors.grey.shade200),
+              border: Border.all(color: Colors.grey.withOpacity(0.2)),
             ),
             child: const TextField(
               decoration: InputDecoration(
                 icon: Icon(Icons.search, color: Colors.grey),
                 hintText: 'Search a job or position',
                 border: InputBorder.none,
+                hintStyle: TextStyle(color: Colors.grey),
               ),
             ),
           ),
@@ -212,9 +230,9 @@ class _HomepageState extends State<Homepage> {
         Container(
           padding: EdgeInsets.all(12.w),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: cardColor,
             borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: Colors.grey.shade200),
+            border: Border.all(color: Colors.grey.withOpacity(0.2)),
           ),
           child: const Icon(Icons.tune, color: Color(0xFF5E8D5E)),
         ),
@@ -222,13 +240,17 @@ class _HomepageState extends State<Homepage> {
     );
   }
 
-  Widget _buildSectionHeader(String title) {
+  Widget _buildSectionHeader(String title, Color textColor) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
           title,
-          style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontSize: 18.sp,
+            fontWeight: FontWeight.bold,
+            color: textColor,
+          ),
         ),
         Text(
           'See all',
@@ -249,7 +271,7 @@ class _HomepageState extends State<Homepage> {
             role: 'Software Engineer',
             salary: '\$180,00/year',
             location: 'California, USA',
-            color: const Color(0xFF6B946B),
+            color: const Color.fromARGB(255, 108, 137, 108),
             logo: Icons.facebook,
           ),
           _buildFeaturedCard(
@@ -257,7 +279,7 @@ class _HomepageState extends State<Homepage> {
             role: 'Full-Stack Dev',
             salary: '\$160,00/year',
             location: 'Mountain View, CA',
-            color: const Color(0xFF8DB08D),
+            color: const Color.fromARGB(255, 94, 169, 94),
             logo: Icons.api,
           ),
         ],
@@ -409,6 +431,8 @@ class _HomepageState extends State<Homepage> {
     String company,
     String salary,
     String loc,
+    Color cardColor,
+    Color textColor,
   ) {
     return GestureDetector(
       onTap: () {
@@ -432,7 +456,7 @@ class _HomepageState extends State<Homepage> {
         margin: EdgeInsets.only(bottom: 15.h),
         padding: EdgeInsets.all(15.w),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: cardColor, // استخدام اللون المتغير
           borderRadius: BorderRadius.circular(16.r),
         ),
         child: Row(
@@ -441,7 +465,7 @@ class _HomepageState extends State<Homepage> {
               height: 50.h,
               width: 50.w,
               decoration: BoxDecoration(
-                color: Colors.grey.shade100,
+                color: Colors.grey.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(12.r),
               ),
               child: const Icon(Icons.business, color: Colors.orange),
@@ -456,6 +480,7 @@ class _HomepageState extends State<Homepage> {
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16.sp,
+                      color: textColor, // استخدام اللون المتغير
                     ),
                   ),
                   Text(
@@ -473,6 +498,7 @@ class _HomepageState extends State<Homepage> {
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 14.sp,
+                    color: textColor, // استخدام اللون المتغير
                   ),
                 ),
                 Text(

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:hireup/main.dart'; // عشان themeNotifier
 
 class PaymentScreen extends StatefulWidget {
   const PaymentScreen({super.key});
@@ -15,7 +17,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
   final TextEditingController _cvvController = TextEditingController();
 
   final Color primaryGreen = const Color(0xff35CA60);
-  final Color darkBlue = const Color(0xFF1A1D3D);
 
   @override
   void dispose() {
@@ -27,7 +28,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
   void _submitPayment() {
     if (_formKey.currentState!.validate()) {
-      // هنا منطق الدفع
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Processing Payment...')));
@@ -36,191 +36,217 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: darkBlue,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              IconButton(
-                icon: Icon(Icons.arrow_back_ios_new, color: primaryGreen),
-                onPressed: () => Navigator.pop(context),
-              ),
-              const SizedBox(height: 20),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: themeNotifier,
+      builder: (context, currentMode, _) {
+        bool isDark;
+        if (currentMode == ThemeMode.system) {
+          isDark = MediaQuery.of(context).platformBrightness == Brightness.dark;
+        } else {
+          isDark = currentMode == ThemeMode.dark;
+        }
 
-              Center(
-                child: Column(
-                  children: [
-                    Container(
-                      height: 90,
-                      width: 90,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: LinearGradient(
-                          colors: [
-                            primaryGreen.withOpacity(0.8),
-                            primaryGreen.withOpacity(0.3),
-                          ],
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.payment_rounded,
-                        size: 45,
-                        color: Colors.white,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    const Text(
-                      'Complete Your Payment',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 26,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Secure and fast payment with your preferred method',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.white.withOpacity(0.6),
-                        fontSize: 14,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 30),
+        // ألوان خلفية الشاشة (بريميوم كحلي أو أسود عميق)
+        final Color darkBlue = isDark
+            ? const Color(0xFF121212)
+            : const Color(0xFF1A1D3D);
+        final Color fieldBg = Colors.white.withOpacity(0.08);
 
-              // ===== Card Details with Validation =====
-              Form(
-                key: _formKey,
-                child: Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.05),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: Colors.white.withOpacity(0.05)),
+        return Scaffold(
+          backgroundColor: darkBlue,
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(24.w),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  IconButton(
+                    icon: Icon(
+                      Icons.arrow_back_ios_new,
+                      color: primaryGreen,
+                      size: 22.sp,
+                    ),
+                    onPressed: () => Navigator.pop(context),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Card Details',
-                        style: TextStyle(
-                          color: primaryGreen,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      _buildInputField(
-                        'Card Number',
-                        'XXXX XXXX XXXX XXXX',
-                        _cardNumberController,
-                        (value) {
-                          if (value == null || value.isEmpty)
-                            return 'Card Number is required';
-                          if (value.replaceAll(' ', '').length != 16)
-                            return 'Card Number must be 16 digits';
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 15),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildInputField(
-                              'Expiry Date',
-                              'MM/YY',
-                              _expiryController,
-                              (value) {
-                                if (value == null || value.isEmpty)
-                                  return 'Expiry Date is required';
-                                final regex = RegExp(
-                                  r'^(0[1-9]|1[0-2])\/\d{2}$',
-                                );
-                                if (!regex.hasMatch(value))
-                                  return 'Enter a valid MM/YY';
-                                return null;
-                              },
+                  SizedBox(height: 20.h),
+
+                  Center(
+                    child: Column(
+                      children: [
+                        Container(
+                          height: 90.h,
+                          width: 90.w,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: LinearGradient(
+                              colors: [
+                                primaryGreen.withOpacity(0.8),
+                                primaryGreen.withOpacity(0.3),
+                              ],
                             ),
                           ),
-                          const SizedBox(width: 15),
-                          Expanded(
-                            child: _buildInputField(
-                              'CVV',
-                              'XXX',
-                              _cvvController,
-                              (value) {
-                                if (value == null || value.isEmpty)
-                                  return 'CVV is required';
-                                if (value.length != 3)
-                                  return 'CVV must be 3 digits';
-                                return null;
-                              },
+                          child: Icon(
+                            Icons.payment_rounded,
+                            size: 45.sp,
+                            color: Colors.white,
+                          ),
+                        ),
+                        SizedBox(height: 20.h),
+                        Text(
+                          'Complete Your Payment',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 26.sp,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        SizedBox(height: 8.h),
+                        Text(
+                          'Secure and fast payment with your preferred method',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Colors.white.withOpacity(0.6),
+                            fontSize: 14.sp,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 30.h),
+
+                  // ===== Card Details Form =====
+                  Form(
+                    key: _formKey,
+                    child: Container(
+                      padding: EdgeInsets.all(24.w),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.05),
+                        borderRadius: BorderRadius.circular(18.r),
+                        border: Border.all(
+                          color: Colors.white.withOpacity(0.05),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Card Details',
+                            style: TextStyle(
+                              color: primaryGreen,
+                              fontSize: 20.sp,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(height: 20.h),
+                          _buildInputField(
+                            'Card Number',
+                            'XXXX XXXX XXXX XXXX',
+                            _cardNumberController,
+                            fieldBg,
+                            (value) {
+                              if (value == null || value.isEmpty)
+                                return 'Required';
+                              if (value.replaceAll(' ', '').length != 16)
+                                return 'Must be 16 digits';
+                              return null;
+                            },
+                          ),
+                          SizedBox(height: 15.h),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: _buildInputField(
+                                  'Expiry Date',
+                                  'MM/YY',
+                                  _expiryController,
+                                  fieldBg,
+                                  (value) {
+                                    if (value == null || value.isEmpty)
+                                      return 'Required';
+                                    if (!RegExp(
+                                      r'^(0[1-9]|1[0-2])\/\d{2}$',
+                                    ).hasMatch(value))
+                                      return 'Invalid';
+                                    return null;
+                                  },
+                                ),
+                              ),
+                              SizedBox(width: 15.w),
+                              Expanded(
+                                child: _buildInputField(
+                                  'CVV',
+                                  'XXX',
+                                  _cvvController,
+                                  fieldBg,
+                                  (value) {
+                                    if (value == null || value.isEmpty)
+                                      return 'Required';
+                                    if (value.length != 3) return 'Invalid';
+                                    return null;
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: 25.h),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 56.h,
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: primaryGreen,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(18.r),
+                                ),
+                                elevation: 0,
+                              ),
+                              onPressed: _submitPayment,
+                              child: Text(
+                                'Pay \$19.99',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16.sp,
+                                  color: Colors.white,
+                                ),
+                              ),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 25),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 56,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: primaryGreen,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(18),
-                            ),
-                          ),
-                          onPressed: _submitPayment,
-                          child: const Text(
-                            'Pay \$19.99',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
+                    ),
+                  ),
+
+                  SizedBox(height: 30.h),
+
+                  Center(
+                    child: Text(
+                      'Or pay with',
+                      style: TextStyle(
+                        color: Colors.white.withOpacity(0.6),
+                        fontSize: 14.sp,
                       ),
+                    ),
+                  ),
+                  SizedBox(height: 15.h),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      _buildPayOption(
+                        Icons.account_balance_wallet,
+                        'Wallet',
+                        primaryGreen,
+                      ),
+                      _buildPayOption(Icons.paypal, 'PayPal', primaryGreen),
+                      _buildPayOption(Icons.credit_card, 'Card', primaryGreen),
                     ],
                   ),
-                ),
-              ),
-
-              const SizedBox(height: 30),
-
-              // ===== طرق الدفع الأخرى =====
-              Center(
-                child: Text(
-                  'Or pay with',
-                  style: TextStyle(
-                    color: Colors.white.withOpacity(0.6),
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 15),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  _buildPayOption(
-                    Icons.account_balance_wallet,
-                    'Wallet',
-                    primaryGreen,
-                  ),
-                  _buildPayOption(Icons.paypal, 'PayPal', primaryGreen),
-                  _buildPayOption(Icons.credit_card, 'Card', primaryGreen),
                 ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -228,6 +254,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
     String label,
     String hint,
     TextEditingController controller,
+    Color fieldBg,
     String? Function(String?) validator,
   ) {
     return Column(
@@ -238,25 +265,36 @@ class _PaymentScreenState extends State<PaymentScreen> {
           style: TextStyle(
             color: primaryGreen,
             fontWeight: FontWeight.bold,
-            fontSize: 14,
+            fontSize: 14.sp,
           ),
         ),
-        const SizedBox(height: 5),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 15),
-          decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.05),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: TextFormField(
-            controller: controller,
-            validator: validator,
-            style: const TextStyle(color: Colors.white),
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(
-              hintText: hint,
-              hintStyle: TextStyle(color: Colors.white54),
-              border: InputBorder.none,
+        SizedBox(height: 8.h),
+        TextFormField(
+          controller: controller,
+          validator: validator,
+          style: const TextStyle(color: Colors.white),
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: const TextStyle(color: Colors.white38),
+            filled: true,
+            fillColor: fieldBg,
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: 15.w,
+              vertical: 15.h,
+            ),
+            errorStyle: const TextStyle(color: Colors.redAccent),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12.r),
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12.r),
+              borderSide: BorderSide(color: primaryGreen, width: 1),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12.r),
+              borderSide: const BorderSide(color: Colors.redAccent, width: 1),
             ),
           ),
         ),
@@ -268,15 +306,18 @@ class _PaymentScreenState extends State<PaymentScreen> {
     return Column(
       children: [
         Container(
-          padding: const EdgeInsets.all(15),
+          padding: EdgeInsets.all(15.w),
           decoration: BoxDecoration(
             color: Colors.white.withOpacity(0.05),
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(15.r),
           ),
-          child: Icon(icon, color: primaryGreen, size: 30),
+          child: Icon(icon, color: primaryGreen, size: 30.sp),
         ),
-        const SizedBox(height: 8),
-        Text(title, style: TextStyle(color: primaryGreen)),
+        SizedBox(height: 8.h),
+        Text(
+          title,
+          style: TextStyle(color: primaryGreen, fontSize: 12.sp),
+        ),
       ],
     );
   }

@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hireup/forget_password_screens/successpass.dart';
-// 1. التأكد من استيراد المكتبات اللازمة للربط
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 
 class Newpass extends StatefulWidget {
-  // 2. استقبال الإيميل والكود (OTP) الممررين من صفحة الـ OTP
   final String email;
   final String code;
 
@@ -19,32 +17,26 @@ class Newpass extends StatefulWidget {
 class _NewpassState extends State<Newpass> {
   bool _isPasswordVisible = false;
   bool _isConfirmPasswordVisible = false;
-  bool _isLoading = false; // حالة التحميل للزرار
+  bool _isLoading = false;
 
   final Color _primaryColor = const Color(0xff43B343);
-  final Color _titleColor = const Color(0xFF1A1D3D);
 
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmPasswordController =
-  TextEditingController();
+      TextEditingController();
 
-  // 3. دالة ربط الباك-إند لتحديث الباسورد (Reset Password)
   Future<void> _updatePassword() async {
-    // التأكد من صحة المدخلات في الفورم (Validation)
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isLoading = true);
 
     try {
-      // بناءً على ملف docker-compose.yml، البورت هو 8089
-      // وبناءً على AuthController.cs، المسار هو /auth/reset-password
       final url = Uri.parse("http://10.0.2.2:8089/Auth/reset-password");
 
       final response = await http.post(
         url,
         headers: {"Content-Type": "application/json"},
-        // ملي البيانات في الـ JSON بنفس الأسماء اللي مستنيها الـ ResetPasswordRequest في الباك-إند
         body: jsonEncode({
           "email": widget.email,
           "code": widget.code,
@@ -53,46 +45,49 @@ class _NewpassState extends State<Newpass> {
       );
 
       if (response.statusCode == 200) {
-        // لو الحالة 200 (نجاح)، بننقل المستخدم لصفحة النجاح النهائية
         if (!mounted) return;
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (_) => const Succespas()),
         );
       } else {
-        // عرض الخطأ الراجع من السيرفر (مثلاً لو الكود منتهي الصلاحية)
         if (!mounted) return;
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text("Error: ${response.body}")));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Error: ${response.body}"),
+            backgroundColor: Colors.redAccent,
+          ),
+        );
       }
     } catch (e) {
-      // في حالة وجود مشكلة في الاتصال بالسيرفر
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Failed to connect to server. Check your connection."),
+          content: Text("Failed to connect to server."),
+          backgroundColor: Colors.redAccent,
         ),
       );
     } finally {
-      // إيقاف علامة التحميل في كل الأحوال
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    // تحديد حالة الثيم والألوان جوه الـ build عشان نتفادى أي إيرور
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF121212) : Colors.white;
+    final textColor = isDark ? Colors.white : const Color(0xFF1A1D3D);
+    final fieldFillColor = isDark ? const Color(0xFF1E1E1E) : Colors.grey[100];
+    final iconColor = isDark ? Colors.white : Colors.black;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: bgColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios_new,
-            color: Colors.black,
-            size: 22.sp,
-          ),
+          icon: Icon(Icons.arrow_back_ios_new, color: iconColor, size: 22.sp),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -110,28 +105,34 @@ class _NewpassState extends State<Newpass> {
                   style: TextStyle(
                     fontSize: 32.sp,
                     fontWeight: FontWeight.bold,
-                    color: _titleColor,
+                    color: textColor,
                   ),
                 ),
                 SizedBox(height: 12.h),
                 Text(
                   "Create a new password for ${widget.email}",
-                  style: TextStyle(fontSize: 14.sp, color: Colors.grey),
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    color: isDark ? Colors.white70 : Colors.grey,
+                  ),
                 ),
                 SizedBox(height: 40.h),
 
-                _buildLabel("Password"),
+                _buildLabel("Password", textColor),
                 SizedBox(height: 10.h),
                 _buildPasswordField(
                   controller: _passwordController,
                   hint: "Create new password",
                   isVisible: _isPasswordVisible,
+                  textColor: textColor,
+                  fillColor:
+                      fieldFillColor!, // تمرير اللون المسبب للإيرور مع التأكد إنه مش null
+                  isDark: isDark,
                   onToggle: () =>
                       setState(() => _isPasswordVisible = !_isPasswordVisible),
                   validator: (value) {
                     if (value == null || value.isEmpty)
                       return "Password cannot be empty";
-                    // التأكد من طول الباسورد كما هو مطلوب في الباك-إند
                     if (value.length < 8)
                       return "Password must be at least 8 characters";
                     return null;
@@ -140,15 +141,18 @@ class _NewpassState extends State<Newpass> {
 
                 SizedBox(height: 25.h),
 
-                _buildLabel("Confirm Password"),
+                _buildLabel("Confirm Password", textColor),
                 SizedBox(height: 10.h),
                 _buildPasswordField(
                   controller: _confirmPasswordController,
                   hint: "Re-type new password",
                   isVisible: _isConfirmPasswordVisible,
+                  textColor: textColor,
+                  fillColor: fieldFillColor,
+                  isDark: isDark,
                   onToggle: () => setState(
-                        () =>
-                    _isConfirmPasswordVisible = !_isConfirmPasswordVisible,
+                    () =>
+                        _isConfirmPasswordVisible = !_isConfirmPasswordVisible,
                   ),
                   validator: (value) {
                     if (value != _passwordController.text)
@@ -159,7 +163,6 @@ class _NewpassState extends State<Newpass> {
 
                 SizedBox(height: 50.h),
 
-                /// Update Button
                 SizedBox(
                   width: double.infinity,
                   height: 55.h,
@@ -167,20 +170,21 @@ class _NewpassState extends State<Newpass> {
                     onPressed: _isLoading ? null : _updatePassword,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: _primaryColor,
+                      disabledBackgroundColor: _primaryColor.withOpacity(0.5),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(15.r),
                       ),
                     ),
                     child: _isLoading
                         ? const CircularProgressIndicator(color: Colors.white)
-                        : Text(
-                      "Update Password",
-                      style: TextStyle(
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
+                        : const Text(
+                            "Update Password",
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
                   ),
                 ),
                 SizedBox(height: 30.h),
@@ -192,13 +196,13 @@ class _NewpassState extends State<Newpass> {
     );
   }
 
-  Widget _buildLabel(String text) {
+  Widget _buildLabel(String text, Color textColor) {
     return Text(
       text,
       style: TextStyle(
         fontSize: 16.sp,
         fontWeight: FontWeight.w600,
-        color: _titleColor,
+        color: textColor,
       ),
     );
   }
@@ -207,6 +211,9 @@ class _NewpassState extends State<Newpass> {
     required TextEditingController controller,
     required String hint,
     required bool isVisible,
+    required Color textColor,
+    required Color fillColor, // التأكد من استقبال اللون هنا
+    required bool isDark,
     required VoidCallback onToggle,
     String? Function(String?)? validator,
   }) {
@@ -214,10 +221,13 @@ class _NewpassState extends State<Newpass> {
       controller: controller,
       obscureText: !isVisible,
       validator: validator,
-      style: TextStyle(fontSize: 16.sp),
+      style: TextStyle(fontSize: 16.sp, color: textColor),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14.sp),
+        hintStyle: TextStyle(
+          color: isDark ? Colors.white38 : Colors.grey.shade400,
+          fontSize: 14.sp,
+        ),
         prefixIcon: Icon(Icons.lock_outline, color: _primaryColor, size: 22.sp),
         suffixIcon: IconButton(
           icon: Icon(
@@ -227,7 +237,7 @@ class _NewpassState extends State<Newpass> {
           onPressed: onToggle,
         ),
         filled: true,
-        fillColor: Colors.grey[100],
+        fillColor: fillColor, // استخدام اللون الممرر
         contentPadding: EdgeInsets.symmetric(vertical: 18.h, horizontal: 20.w),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15.r),

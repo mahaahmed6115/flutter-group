@@ -6,15 +6,22 @@ class UnreadMessagesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // تعريف متغيرات الألوان للدارك مود
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF121212) : const Color(0xFFF8FAFB);
+    final cardColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final textColor = isDark ? Colors.white : const Color(0xFF1A1D3D);
+    final subTextColor = isDark ? Colors.white70 : Colors.black87;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFB),
+      backgroundColor: bgColor, // استخدام اللون المتغير للخلفية
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: cardColor, // الـ AppBar يتبع لون الكارت
         elevation: 0.5,
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back_ios,
-            color: const Color(0xFF1A1D3D),
+            color: textColor, // لون السهم يتغير مع الثيم
             size: 20.sp,
           ),
           onPressed: () => Navigator.pop(context),
@@ -22,7 +29,7 @@ class UnreadMessagesScreen extends StatelessWidget {
         title: Text(
           'Unread Messages',
           style: TextStyle(
-            color: const Color(0xFF1A1D3D),
+            color: textColor, // لون النص الأساسي
             fontWeight: FontWeight.bold,
             fontSize: 20.sp,
           ),
@@ -37,6 +44,9 @@ class UnreadMessagesScreen extends StatelessWidget {
             '11:45 am',
             4,
             'assets/images/search.png',
+            cardColor, // تمرير لون الكارت
+            textColor, // تمرير لون النص
+            subTextColor, // تمرير لون النص الفرعي
           ),
           _buildUnreadTile(
             'HP',
@@ -44,6 +54,9 @@ class UnreadMessagesScreen extends StatelessWidget {
             '10:20 am',
             1,
             'assets/images/hpp.png',
+            cardColor,
+            textColor,
+            subTextColor,
           ),
           _buildUnreadTile(
             'Erik John',
@@ -51,6 +64,9 @@ class UnreadMessagesScreen extends StatelessWidget {
             '11:45 am',
             7,
             'assets/images/preson1.png',
+            cardColor,
+            textColor,
+            subTextColor,
           ),
         ],
       ),
@@ -58,17 +74,20 @@ class UnreadMessagesScreen extends StatelessWidget {
   }
 
   Widget _buildUnreadTile(
-      String name,
-      String sub,
-      String time,
-      int unread,
-      String imagePath,
-      ) {
+    String name,
+    String sub,
+    String time,
+    int unread,
+    String imagePath,
+    Color cardColor, // باراميتر جديد
+    Color textColor, // باراميتر جديد
+    Color subTextColor, // باراميتر جديد
+  ) {
     return Container(
       margin: EdgeInsets.only(bottom: 12.h),
       padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cardColor, // استخدام لون الكارت الديناميكي
         borderRadius: BorderRadius.circular(16.r),
         boxShadow: [
           BoxShadow(
@@ -106,12 +125,15 @@ class UnreadMessagesScreen extends StatelessWidget {
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16.sp,
+                        color: textColor, // لون الاسم
                       ),
                     ),
                     Text(
                       time,
                       style: TextStyle(
-                        color: const Color(0xFF5E8D5E),
+                        color: const Color(
+                          0xFF5E8D5E,
+                        ), // اللون الأخضر ثابت لأنه براند
                         fontSize: 11.sp,
                         fontWeight: FontWeight.bold,
                       ),
@@ -127,7 +149,7 @@ class UnreadMessagesScreen extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: Colors.black87,
+                          color: subTextColor, // لون نص الرسالة الفرعي
                           fontSize: 13.sp,
                           fontWeight: FontWeight.w500,
                         ),
